@@ -640,8 +640,8 @@ const TOOK=wset('لیا لی لیے لئے لیئے لیں خریدا خریدی
  RECV=wset('ملے ملا ملی मिले मिला मिली mile mila milay received استلمت قبضت পেলাম পেয়েছি terima diterima recibí recebi reçu получил получила'),
  SVO=wset('took bought buys takes purchased borrowed borrows paid gave pays gives returned repaid received أخذ أخذت اخذ اشترى اشترت استلف دفع دفعت سدد أعطى اعطى أعطت استلمت قبضت beli membeli ambil mengambil pinjam bayar membayar dibayar membayarkan kasih terima diterima compró llevó tomó cogió pagó dio recibí comprou levou pegou pagou deu recebi pris acheté emprunté payé donné remis reçu взял взяла купил купила заплатил заплатила отдал отдала дал дала оплатил оплатила получил получила 拿了 拿 买了 买 付了 付 还了 还 给了'),
  NEGW=wset('نہیں نہ नहीं नही nahi nahin nahee nai not didnt لم لا না নি tidak belum tak no pas не нет ödemedi vermedi almadı 没 没有 不'),
- LEFTW=wset('باقی بقایا بقیہ بچے बाकी बाक़ी बचे baqi baki baaqi left remaining rest balance باقي متبقي বাকি বাকী sisa baki reste restent resta quedan falta faltam осталось остался kaldı kalan 剩 还欠'),
- PRONW=wset('اس اُس اسنے انہوں انھوں وہ उस उसने उन्होंने वो वह us usne unhon woh wo he she they هو هي সে তিনি dia él ella il elle ele ela он она o 他 她'),
+ LEFTW=wset('رہتے رہتا رہتی رہ بقایہ بچا بچتے रहते रहता रह बकाया बचा बचते rehte rehta reh bakaya bache bacha owing pending باقی بقایا بقیہ بچے बाकी बाक़ी बचे baqi baki baaqi left remaining rest balance باقي متبقي বাকি বাকী sisa baki reste restent resta quedan falta faltam осталось остался kaldı kalan 剩 还欠'),
+ PRONW=wset('اسکے اسکی اسکا اسکو اسے اسنے انکے انکی انہیں उसके उसकी उसका उसको उसे उससे इसके इसकी इसका इसने इसे इससे उनके उनकी उन्हें uske uski uska usko usse use isne iske iski his her him اس اُس اسنے انہوں انھوں وہ उस उसने उन्होंने वो वह us usne unhon woh wo he she they هو هي সে তিনি dia él ella il elle ele ela он она o 他 她'),
  IW=wset('میں ہم मैंने मैने हमने मैं हम maine mene mainay mainne main hum i we আমি আমরা saya aku kami yo j je nous eu я мы ben biz 我 我们 أنا نحن'),
  TOMEW=wset('مجھے ہمیں मुझे हमें mujhe mujhay hamein me আমাকে আমারে saya aku لي me moi мне bana 我'),
  IDID=wset('নিলাম দিলাম দিয়েছি পেলাম পেয়েছি recibí recebi استلمت قبضت'),
@@ -649,6 +649,10 @@ const TOOK=wset('لیا لی لیے لئے لیئے لیں خریدا خریدی
  KO=wset('کو को ko'),SE=wset('سے से se from dari de do da du у от 从'),NE=wset('نے ने ne'),TOP=wset('to for untuk kepada a à para 给'),
  GONE=wset('گیا گئی گئے گیے گئیں गया गई गयी गए गये gaya gayi gai gaye gay لیا لی لیے لئے लिया ली लिए लिये liya liye دیا دی دیے دئیے دئے दिया दी दिए दिये diya diye'),LEW=wset('لے ले le lay lekar लेकर لیکر لےکر'),DEW=wset('دے दे de day dekar'),AAW=wset('آ आ aa آئے آئی आए'),
  BACKW=wset('واپس ادا جمع वापस अदा जमा wapas wapis ada jama'),TAKEB=wset('وصول वसूल wasool wusool'),DOW=wset('کر کروا کرا کروائے کروائی کروایا کرائے کرایا کیے کیا کی کئے کردیے کردیا کردی ہوئے ہوئی ہوا دیے دیا دی دئے دئیے دے گیا گئے گئی कर करवा करा करवाए करवाया कराए किए किया की किये हुए हुआ दिए दिया दी दे गया गए गई kar karwa karwaye karaye kiye kiya ki huye hue diye diya de gaya gaye'),LETW=wset('مل मिल mil');
+const OLDW=wset('پچھلے پچھلا پچھلی پرانے پرانا پرانی سابقہ पिछले पिछला पुराने पुराना pichle pichla purane purana old previous earlier القديم السابق আগের পুরনো lama sebelum anterior viejo ancien précédent antigo старый прошлый eski önceki 以前 之前 旧'),ALLW=wset('سارے ساری سارا پورے پوری پورا تمام سب مکمل پیسے رقم सारे सारी पूरे पूरी सब पैसे रकम sare saare saari pure poore sab paise paisay all full everything money'),CASHW=wset('نقد کیش नकद नक़द कैश naqad cash');
+/* "10 are left" after goods for 100 says that 90 were paid */
+function settle(ent,name,b,old){const pt=findParty(name),k=pt?pt.id:name,S=ent.filter(e=>e.key===k||norm(e.n)===norm(name));if(!S.length)return false;const l=S[S.length-1],sum=t=>S.reduce((x,e)=>x+(e.t===t?e.amt:0),0),G=sum('gave'),Q=sum('got'),r=rnd(G-Q),add=(t,a,first)=>{const e={...l,t,amt:rnd(a),cash:0,note:''};ent.splice(ent.indexOf(first?S[0]:l)+(first?0:1),0,e)};
+ if(!(b>=0))return true;if(G>0){if(old){if(!l.p&&b>0)add('gave',b)}else if(b<r)add('got',r-b);else if(b>r&&!l.p)add('gave',b-r)}else if(Q>0&&b>0&&!l.p)add('gave',Q+b,1);return true}
 /* words that belong together become one word: took, paid, received */
 function verbs(tk){const o=[],is=(k,S)=>k&&k.w!==undefined&&S.has(k.w);
  for(let i=0;i<tk.length;i++){let k=tk[i],n=tk[i+1];if(k.w===undefined){o.push(k);continue}
@@ -662,7 +666,7 @@ function verbs(tk){const o=[],is=(k,S)=>k&&k.w!==undefined&&S.has(k.w);
   if(is(k,BACKW)&&(is(n,PAID)||is(n,LETW)||is(n,RECV)||is(n,LEW)||is(n,DEW)))continue;
   if(k.w[0]==='و'&&k.w.length>3&&!NAMES.has(k.w)&&!GOODS.has(k.w)&&!findParty(k.w)&&n&&n.n!==undefined&&tk[i-1]&&(tk[i-1].n!==undefined||CURW.includes(tk[i-1].w))){const z=k.w.slice(1);if(ORIG[k.w])ORIG[z]=ORIG[k.w].replace(/^و/,'');o.push({cut:1},{w:z});continue}
   /* "is to be taken", "write it", "is left": a complete part of its own, read by the simple reader */
-  const pr=tk[i-1];if(PAYV.has(k.w)||TAKEV.has(k.w)||WRITE.has(k.w)||BE.has(k.w)&&pr&&!pr.cut&&(pr.n!==undefined||CURW.includes(pr.w)||DEBT.has(pr.w)||LEFTW.has(pr.w))){const raw=[k];while(tk[i+1]&&tk[i+1].w!==undefined&&(BE.has(tk[i+1].w)||WRITE.has(tk[i+1].w)||LET.has(tk[i+1].w)))raw.push(tk[++i]);o.push({v:'x',s:0,raw});continue}
+  const pr=tk[i-1];if(LEFTW.has(k.w)&&pr&&!pr.cut&&(pr.n!==undefined||CURW.includes(pr.w))||PAYV.has(k.w)||TAKEV.has(k.w)||WRITE.has(k.w)||BE.has(k.w)&&pr&&!pr.cut&&(pr.n!==undefined||CURW.includes(pr.w)||DEBT.has(pr.w)||LEFTW.has(pr.w))){const raw=[k];while(tk[i+1]&&tk[i+1].w!==undefined&&(GONE.has(tk[i+1].w)&&LEFTW.has(k.w)||BE.has(tk[i+1].w)||WRITE.has(tk[i+1].w)||LET.has(tk[i+1].w)))raw.push(tk[++i]);o.push({v:'x',s:0,raw});continue}
   const v=RECV.has(k.w)?'recv':TOOK.has(k.w)?'took':PAID.has(k.w)?'paid':'';
   if(v){o.push({v,s:SVO.has(k.w)?1:0,me:IDID.has(k.w)?1:0,w:k.w});continue}
   o.push(k)}
@@ -713,9 +717,9 @@ function story(tk0){let tk=verbs(tk0);const P=S=>k=>k&&k.w!==undefined&&S.has(k.
  let who=null,i=0;const n=tk.length;
  /* goods named after "took" without a second verb */
  const attach=r=>{if(who&&lastGave===who.n){let a=0;while(a<r.length){let b=a+1;while(b<r.length&&!isB(r,b))b++;const g=r.slice(a,b),q=personIn(g);if(g.every(k=>k.cut)){a=b;continue}if(q&&(q.sure>=1||q.mk==='ke'&&!g.slice(0,q.from).some(k=>k.n!==undefined))||g.some(P(LEFTW))||g.some(P(DEBT))||!g.some(k=>k.n!==undefined)||!g.some(word)||g.some(P(NEGW)))break;const L=thingsIn(g);if(!L.every(x=>x.g.length&&x.p!==null))break;add(who,L,'gave');a=b}r=r.slice(a)}return r};
- while(i<n){let v=i;while(v<n&&!tk[v].v)v++;if(v>=n){const r=attach(tk.slice(i));left.push({cut:1},...r);break}
+ while(i<n){let v=i;while(v<n&&!tk[v].v)v++;if(v>=n){let r=attach(tk.slice(i));if(who&&r.some(k=>P(LEFTW)(k)||P(DEBT)(k))&&ent.length){const q0=personIn(r),nn=r.filter(k=>k.n!==undefined);if(nn.length===1&&(!q0||q0.sure<1&&q0.mk!=='ke')){settle(ent,who.n,nn[0].n,r.some(P(OLDW)));break}}left.push({cut:1},...r);break}
   const V=tk[v];let pre=tk.slice(i,v),post=[],end=v+1;
-  if(V.v==='x'){pre=attach(pre);left.push({cut:1},...pre,...V.raw);const q=personIn(pre);if(q){who={n:q.n,mk:''};lastGave=''}i=end;continue}
+  if(V.v==='x'){pre=attach(pre);{const q0=personIn(pre),nn=pre.filter((k,j)=>k.n!==undefined&&!(pre[j+1]&&UNITS.includes((pre[j+1]||{}).w)));if(who&&nn.length===1&&(!q0||q0.sure<1&&!(q0.mk==='ke')||norm(q0.n)===norm(who.n))&&ent.some(e=>e.key===who.n||norm(e.n)===norm(who.n)||e.p&&findParty(who.n)&&e.p===findParty(who.n).id)){const neg=[...pre,...V.raw].some(P(NEGW));if(!neg)settle(ent,who.n,nn[0].n,pre.some(P(OLDW)));i=end;continue}}left.push({cut:1},...pre,...V.raw);const q=personIn(pre);if(q){who={n:q.n,mk:''};lastGave=''}i=end;continue}
   /* "Ali's 80 rupees, and ..." is complete before this verb */
   {let done=0,a=0;while(a<pre.length){let b=a+1;while(b<pre.length&&!isB(pre,b))b++;const g=pre.slice(a,b),q=b<pre.length&&g.some(k=>k.n!==undefined)&&personIn(g);if(q&&(q.mk==='ke'||g.some(P(DEBT)))&&q.sure>=.5&&!(who&&q.sure<1&&g.some(P(TOP))))done=b;a=b}if(done){left.push({cut:1},...pre.slice(0,done));pre=pre.slice(done)}}
   while(end<n&&tk[end].w!==undefined&&!tk[end].v&&VERB.has(tk[end].w)&&!LEFTW.has(tk[end].w)&&!TOMEW.has(tk[end].w))end++;
@@ -739,6 +743,7 @@ function story(tk0){let tk=verbs(tk0);const P=S=>k=>k&&k.w!==undefined&&S.has(k.
   let L=thingsIn(rest).filter(x=>x.p!==null||x.g.length||x.q!==null);
   /* a balance named together with the payment is not a new amount */
   if(!L.some(x=>x.p!==null)){const q=L.find(x=>x.q!==null&&!x.un);if(q&&!q.g.length){q.p=q.q;q.q=null}}
+  if(!L.some(x=>x.p>0)&&V.v==='paid'&&!iAm&&!all.some(k=>k.n!==undefined)&&(all.some(P(ALLW))||V.s)&&settle(ent,w.n,0))continue;
   if(!L.some(x=>x.p>0)){if(L.some(x=>x.g.length))ent.pend={w,L,v:V.v};continue}
   const goods=L.some(x=>x.g.length);let t;
   if(V.v==='took')t=iAm||(w.mk==='se'&&!iAm&&!all.some(k=>k.w!==undefined&&NE.has(k.w)))?(goods?'pay':'got'):'gave';
@@ -746,7 +751,7 @@ function story(tk0){let tk=verbs(tk0);const P=S=>k=>k&&k.w!==undefined&&S.has(k.
   else t=w.mk==='ko'?'gave':'got';
   if(V.v==='paid'&&t==='pay'&&(lastGave===w.n||L.some(x=>!x.g.length))){add(w,L.filter(x=>x.g.length),'gave');add(w,L.filter(x=>!x.g.length),'got');continue}
   if(V.v==='recv'&&lastGave===w.n&&goods&&L.some(x=>!x.g.length)){add(w,L.filter(x=>x.g.length),'gave');add(w,L.filter(x=>!x.g.length),t);continue}
-  add(w,L,t,V.v==='paid'&&t==='gave');if(t==='gave'&&goods)lastGave=w.n;else if(t!=='got')lastGave=''}
+  add(w,L,t,V.v==='paid'&&t==='gave');if(V.v==='took'&&t==='gave'&&goods&&all.some(P(CASHW)))settle(ent,w.n,0);if(t==='gave'&&goods)lastGave=w.n;else if(t!=='got')lastGave=''}
  /* "300 are left" after goods and payment only says the result again */
  const segs=[];let c=[];for(const k of cutsBack(left))if(k.cut){if(c.length)segs.push(c);c=[]}else c.push(k);if(c.length)segs.push(c);
  const rest=[];for(const s of segs){if(!s.some(k=>k.n!==undefined)&&!s.some(k=>word(k)&&GOODS.has(k.w)))continue;const pn=personIn(s,2),bal=s.some(P(LEFTW))||s.some(P(DEBT));if(bal&&!pn&&ent.length){const l=ent[ent.length-1],same=ent.filter(e=>e.key===l.key),b=(s.find(k=>k.n!==undefined)||{}).n;if(b>0&&!l.p&&!same.some(e=>e.t==='gave')&&same.every(e=>e.t==='got'))ent.splice(ent.indexOf(same[0]),0,{...l,t:'gave',cash:0,note:'',amt:rnd(same.reduce((x,e)=>x+e.amt,0)+b)});continue}
@@ -789,6 +794,7 @@ function wTok(text,lg){const G=WL[lg];let s=String(text).normalize('NFC').replac
   if(lg==='ru'&&!NAMES.has(n)&&!findParty(raw[i])){const b=[raw[i].replace(/[ауыеи]$/,''),raw[i].replace(/[иеую]$/,'я'),raw[i].replace(/[ыеу]$/,'а'),raw[i].replace(/[яюе]$/,'й')].find(z=>z!==raw[i]&&(NAMES.has(norm(z))||findParty(z)));if(b){o.push({w:b});continue}}
   o.push({w:raw[i]})}
  return o}
+const WALL=wset('كل كله كلها كامل المال المبلغ كاملا সব পুরো সম্পূর্ণ টাকা semua semuanya penuh lunas todo toda completo tout toute tudo всё все полностью hepsi hepsini tamamı tamamını hepsini parayı 全部 全 全款 钱');
 function world(text,lg){const G=WL[lg],tk=wTok(text,lg).filter(k=>k.k!=='z'&&k.k!=='e');if(!tk.some(k=>'tprogdl'.includes(k.k||'-'))&&!tk.some(k=>k.w&&NAMES.has(norm(k.w))||k.w&&findParty(k.w)))return null;
  const V=k=>k&&k.k&&'tprogd'.includes(k.k),isW=k=>k&&k.w!==undefined&&!k.k,known=w=>NAMES.has(norm(w))||lg==='zh'&&/^[王李张刘陈杨赵黄周吴徐孙胡朱高林何郭马罗梁宋郑谢韩唐冯于董萧程曹袁邓许傅沈曾彭吕][\u4e00-\u9fff]{1,2}$/.test(w)&&!GOODS.has(w)||CAP.has(norm(w))&&!GOODS.has(norm(w))||!!findParty(w),good=w=>GOODS.has(norm(w))||!!findItem(norm(w));
  /* parts: each has at most one verb */
@@ -818,10 +824,11 @@ function world(text,lg){const G=WL[lg],tk=wTok(text,lg).filter(k=>k.k!=='z'&&k.k
  const ent=[];let who=null,carry=[],last='';const nm=n=>{const p=findParty(n);return{key:p?p.id:norm(n),p:p?p.id:'',n:p?p.n:/[a-zа-яğüşıöç]/i.test(n)?n.split(' ').map(x=>x.charAt(0).toLocaleUpperCase(lg==='tr'?'tr':undefined)+x.slice(1)).join(' '):n}},put=(w,a,t,note,cash)=>ent.push({...nm(w),amt:rnd(a),t,cash:cash?1:0,note:note||''}),noteW=x=>{const it=[x.q!==null&&!(x.q===1&&!x.un)?qtyRaw(x.q)+(x.un?' '+x.un:''):'',lg==='zh'?x.g.join(''):x.g.join(' ')].filter(Boolean).join(' '),g=x.q===null&&x.g.length?findItem(norm(it)):null;return g?g.n:it};
  for(const P of parts){const vi=P.findIndex(V),v=vi<0?'':P[vi].k,I=P.some(k=>k.k==='i')&&v!=='t'&&v!=='o'||'gdr'.includes(v||'-'),num=P.some(k=>k.n!==undefined),neg=P.some(k=>k.k==='x'),left=P.some(k=>k.k==='l'),pron=P.some(k=>k.k==='s');
   const run=a=>{const r=[];for(const k of a)if(isW(k))r.push(k.w);else if(!k.j)break;return r};let name=null,body=P.filter(k=>isW(k)||k.n!==undefined||k.c||k.u);
-  if(v&&v!=='t'||left){/* money only: every word is the name */const ws=P.filter(isW).map(k=>k.w);const W=ws.filter(w=>!good(w)||known(w));let n0=W.length?W.join(' '):null;
+  if(v&&v!=='t'||left){/* money only: every word is the name */const ws=P.filter(isW).map(k=>k.w).filter(w=>!OLDW.has(norm(w))&&!WALL.has(norm(w)));const W=ws.filter(w=>!good(w)||known(w));let n0=W.length?W.join(' '):null;
    if(v==='o'&&ws.some(w=>good(w)&&!known(w))){const pre=run(P);const[a,b]=split(pre.length?pre:run(P.slice(vi+1)),!who);n0=a||(pre.length&&!good(pre[0])?pre.join(' '):null);name=n0||who;if(!name)return null;who=name;const B=[];let sk=n0?n0.split(' ').length:0;for(const k of body){if(isW(k)&&sk>0){sk--;continue}B.push(k)}for(const x of items(B))if(x.p>0)put(name,x.p,P.some(k=>k.k==='i')&&!0?'pay':'gave',noteW(x));last='gave';continue}
-   name=n0||who;if(!name){if(num)return null;continue}if(n0)who=n0;if(!num||neg&&v!=='o')continue;const am=P.filter((k,i)=>k.n!==undefined&&!(P[i+1]&&P[i+1].u)).map(k=>k.n);if(!am.length)continue;const a=am[am.length-1];
-   if(left&&(!v||v==='o')&&!n0&&ent.length){const same=ent.filter(e=>e.key===nm(name).key);if(same.some(e=>e.t==='gave'))continue;put(name,a+same.reduce((x,e)=>x+e.amt,0),'gave');continue}
+   name=n0||who;if(!name){if(num)return null;continue}if(n0)who=n0;if(!num&&!neg&&v==='p'&&!I&&settle(ent,name,0))continue;if(!num||neg&&v!=='o')continue;const am=P.filter((k,i)=>k.n!==undefined&&!(P[i+1]&&P[i+1].u)).map(k=>k.n);if(!am.length)continue;const a=am[am.length-1];
+   if(left&&(!v||v==='o')&&!n0&&ent.length){const same=ent.filter(e=>e.key===nm(name).key);if(same.some(e=>e.t==='gave')){settle(ent,name,a,P.some(k=>isW(k)&&OLDW.has(norm(k.w))));continue}put(name,a+same.reduce((x,e)=>x+e.amt,0),'gave');continue}
+   if(v==='o'&&!n0&&ent.some(e=>e.key===nm(name).key&&e.t==='gave')){settle(ent,name,a,0);continue}
    const to=P.some((k,i)=>k.k==='k'&&i!==vi);
    put(name,a,v==='d'?'pay':v==='o'||left?(P.some(k=>k.k==='i')&&lg!=='bn'&&P.findIndex(k=>k.k==='i')<(vi<0?99:vi)?'pay':'gave'):v==='g'||v==='p'&&(I||to&&lg!=='ru')?'gave':'got','',v==='g'||v==='p'&&I);last=v;continue}
   /* took, or only goods and amounts */
